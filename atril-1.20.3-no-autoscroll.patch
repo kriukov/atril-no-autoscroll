@@ -1,0 +1,24 @@
+--- atril-1.20.3/libview/ev-view.c	2018-12-11 04:56:31.000000000 -0600
++++ atril-1.20.3-no-autoscroll/libview/ev-view.c	2025-07-27 01:41:10.627359025 -0600
+@@ -6750,20 +6750,7 @@
+ void
+ ev_view_autoscroll_start (EvView *view)
+ {
+-	gint x, y;
+-	
+-	g_return_if_fail (EV_IS_VIEW (view));
+-
+-	if (view->scroll_info.autoscrolling)
+-		return;
+-	
+-	view->scroll_info.autoscrolling = TRUE;
+-	view->scroll_info.timeout_id =
+-		g_timeout_add (20, (GSourceFunc)ev_view_autoscroll_cb,
+-			       view);
+-
+-	ev_document_misc_get_pointer_position (GTK_WIDGET (view), &x, &y);
+-	ev_view_handle_cursor_over_xy (view, x, y);
++    return; /* Disable autoscroll */
+ }
+ 
+ void
