@@ -1,0 +1,52 @@
+diff --git a/libview/ev-view.h b/libview/ev-view.h
+index 3ac2f41..77e81cc 100644
+--- a/libview/ev-view.h
++++ b/libview/ev-view.h
+@@ -67,8 +67,6 @@ typedef enum {
+         EV_VIEW_MODE_NORMAL,
+         EV_VIEW_MODE_PRESENTATION,
+         EV_VIEW_MODE_FULLSCREEN,
+-        EV_VIEW_MODE_AUTOSCROLL,
+-
+ } EvViewMode;
+
+ EvDocumentModel  *ev_view_get_model        (EvView *view);
+diff --git a/libview/ev-view-private.h b/libview/ev-view-private.h
+index 2a123dd..5dbbf80 100644
+--- a/libview/ev-view-private.h
++++ b/libview/ev-view-private.h
+@@ -102,7 +102,6 @@ struct _EvView {
+        guint             caret_cursor_visible : 1;
+        guint             fullscreen : 1;
+        guint             presentation : 1;
+-       guint             autoscroll : 1;
+ };
+ 
+ struct _EvViewClass {
+diff --git a/libview/ev-view.c b/libview/ev-view.c
+index 5511c22..e8ab99b 100644
+--- a/libview/ev-view.c
++++ b/libview/ev-view.c
+@@ -123,9 +123,6 @@ ev_view_set_mode (EvView     *view,
+        case EV_VIEW_MODE_FULLSCREEN:
+                view->fullscreen = TRUE;
+                break;
+-       case EV_VIEW_MODE_AUTOSCROLL:
+-               /* Disabled: autoscroll mode removed */
+-               view->autoscroll = FALSE;
+-               break;
+        default:
+                break;
+        }
+@@ -3400,12 +3397,7 @@ ev_view_button_press_event (GtkWidget      *widget,
+ 
+        if (event->button == 2) {
+-               if (view->mode == EV_VIEW_MODE_AUTOSCROLL) {
+-                       ev_view_set_mode (view, EV_VIEW_MODE_NORMAL);
+-               } else {
+-                       ev_view_set_mode (view, EV_VIEW_MODE_AUTOSCROLL);
+-               }
+-               return TRUE;
++               /* Middle-click autoscroll disabled */
++               return FALSE;
+        }

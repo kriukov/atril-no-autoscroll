@@ -1,6 +1,104 @@
---- atril-1.20.3/libview/ev-view.c	2018-12-11 04:56:31.000000000 -0600
-+++ atril-1.20.3-no-autoscroll/libview/ev-view.c	2025-07-27 01:41:10.627359025 -0600
-@@ -6750,20 +6750,7 @@
+--- libview/ev-view.c	2018-12-11 04:56:31.000000000 -0600
++++ ../atril-1.20.3-no-autoscroll2/libview/ev-view.c	2025-10-25 01:33:01.517774996 -0600
+@@ -1995,11 +1995,13 @@
+ 	}
+ 
+ 	if (view->scroll_info.autoscrolling) {
+-		if (view->cursor != EV_VIEW_CURSOR_AUTOSCROLL)
+-			ev_view_set_cursor (view, EV_VIEW_CURSOR_AUTOSCROLL);
+-		return;
++	    /* Disable autoscroll permanently */
++	    view->scroll_info.autoscrolling = FALSE;
++	    view->scroll_info.timeout_id = 0;
++	    return;
+ 	}
+ 
++	
+ 	link = ev_view_get_link_at_location (view, x, y);
+         if (link) {
+ 		ev_view_set_cursor (view, EV_VIEW_CURSOR_LINK);
+@@ -4465,7 +4467,9 @@
+ 		return FALSE;
+ 
+ 	if (view->scroll_info.autoscrolling)
+-		return TRUE;
++		/* Autoscroll disabled permanently */
++		return FALSE;
++
+ 
+ 	switch (event->button) {
+ 	        case 1: {
+@@ -4787,8 +4791,9 @@
+ 	}
+ 
+ 	if (view->scroll_info.autoscrolling) {
+-		view->scroll_info.last_y = y;
+-		return TRUE;
++		/* Autoscroll disabled permanently */
++		return FALSE;
++
+ 	}
+ 
+ 	if (view->selection_info.in_drag) {
+@@ -4940,10 +4945,9 @@
+ 		return TRUE;
+ 
+ 	if (view->scroll_info.autoscrolling) {
+-		ev_view_autoscroll_stop (view);
+-		view->pressed_button = -1;
++		/* Autoscroll disabled permanently */
++		return FALSE;
+ 
+-		return TRUE;
+ 	}
+ 
+ 	if (view->pressed_button == 1 && event->state & GDK_CONTROL_MASK) {
+@@ -6492,6 +6496,8 @@
+ 	view->cursor = EV_VIEW_CURSOR_NORMAL;
+ 	view->drag_info.in_drag = FALSE;
+ 	view->scroll_info.autoscrolling = FALSE;
++	/* Permanently disable autoscroll */
++	view->scroll_info.timeout_id = 0;
+ 	view->selection_info.selections = NULL;
+ 	view->selection_info.in_drag = FALSE;
+ 	view->continuous = TRUE;
+@@ -6718,52 +6724,16 @@
+ static gboolean
+ ev_view_autoscroll_cb (EvView *view)
+ {
+-	gdouble speed, value;
+-
+-	/* If the user stops autoscrolling, autoscrolling will be
+-	 * set to false but the timeout will continue; stop the timeout: */
+-	if (!view->scroll_info.autoscrolling) {
+-		view->scroll_info.timeout_id = 0;
+-		return FALSE;
+-	}
+-	
+-	/* Replace 100 with your speed of choice: The lower the faster.
+-	 * Replace 3 with another speed of choice: The higher, the faster it accelerated
+-	 * 	based on the distance of the starting point from the mouse
+-	 * (All also effected by the timeout interval of this callback) */
+-
+-	if (view->scroll_info.start_y > view->scroll_info.last_y)
+-		speed = -pow ((((gdouble)view->scroll_info.start_y - view->scroll_info.last_y) / 100), 3);
+-	else
+-		speed = pow ((((gdouble)view->scroll_info.last_y - view->scroll_info.start_y) / 100), 3);
+-	
+-	value = gtk_adjustment_get_value (view->vadjustment);
+-	value = CLAMP (value + speed, 0,
+-		       gtk_adjustment_get_upper (view->vadjustment) -
+-		       gtk_adjustment_get_page_size (view->vadjustment));
+-	gtk_adjustment_set_value (view->vadjustment, value);
+-	
+-	return TRUE;
+-
++    /* Autoscroll completely disabled */
++    view->scroll_info.autoscrolling = FALSE;
++    view->scroll_info.timeout_id = 0;
++    return FALSE;
+ }
+ 
  void
  ev_view_autoscroll_start (EvView *view)
  {
@@ -18,7 +116,7 @@
 -
 -	ev_document_misc_get_pointer_position (GTK_WIDGET (view), &x, &y);
 -	ev_view_handle_cursor_over_xy (view, x, y);
-+    return; /* Disable autoscroll */
++    return; /* Fuck the stupid autoscroll */
  }
  
  void
